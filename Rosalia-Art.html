@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rosalia Art Museum | Grand Virtual Exhibition</title>
+    <style>
+        /* التنسيق والألوان الفاخرة */
+        :root {
+            --primary-pink: #ffb7c5;
+            --soft-pink: #ffdae0;
+            --dark-pink: #b87383;
+            --bg-gradient: linear-gradient(180deg, #fff5f7 0%, #ffeef2 100%);
+            --gold: #d4af37;
+            --text-color: #3d2f2b;
+        }
+
+        body {
+            font-family: 'Georgia', 'Segoe UI', serif;
+            background: var(--bg-gradient);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            direction: ltr;
+            min-height: 100vh;
+        }
+
+        /* هيدر فاخر بلمسة ملكية لـ روز */
+        header {
+            background: linear-gradient(135deg, #fff0f3, var(--soft-pink));
+            text-align: center;
+            padding: 70px 20px;
+            border-bottom: 4px double var(--gold);
+            box-shadow: 0 10px 30px rgba(184, 115, 131, 0.08);
+            position: relative;
+        }
+
+        header::after {
+            content: "✦ ✦ ✦";
+            display: block;
+            margin-top: 15px;
+            color: var(--gold);
+            letter-spacing: 5px;
+            font-size: 0.9rem;
+        }
+
+        header h1 {
+            font-size: 3.5rem;
+            color: #5c323c;
+            margin: 0 0 10px 0;
+            letter-spacing: 4px;
+        }
+
+        header p {
+            font-size: 1.2rem;
+            color: var(--dark-pink);
+            font-style: italic;
+            margin: 0;
+        }
+
+        /* أزرار الفلترة */
+        .filter-nav {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 40px auto;
+            flex-wrap: wrap;
+            max-width: 800px;
+        }
+
+        .filter-btn {
+            background-color: white;
+            border: 1px solid var(--primary-pink);
+            padding: 12px 30px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+            color: #5c323c;
+            transition: all 0.4s ease;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background-color: #5c323c;
+            color: white;
+            border-color: #5c323c;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(92, 50, 60, 0.2);
+        }
+
+        /* شبكة اللوحات المعروضة */
+        .gallery-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 40px;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto 40px auto;
+        }
+
+        .artwork-card {
+            background: white;
+            padding: 18px;
+            box-shadow: 0 15px 35px rgba(92, 50, 60, 0.06);
+            border: 1px solid #f2e2e5;
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        .artwork-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(212, 175, 55, 0.15);
+            border-color: var(--gold);
+        }
+
+        .artwork-img-wrapper {
+            width: 100%;
+            height: 280px;
+            overflow: hidden;
+            border: 1px solid #eee;
+            background-color: #fffbfb;
+        }
+
+        .artwork-img, .artwork-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .artwork-info {
+            padding: 20px 5px 5px 5px;
+            text-align: left;
+        }
+
+        .artwork-title {
+            font-size: 1.4rem;
+            margin: 0 0 8px 0;
+            color: #5c323c;
+        }
+
+        .artwork-category {
+            display: inline-block;
+            color: var(--dark-pink);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
+
+        .artwork-desc {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #6e5d59;
+            margin-bottom: 20px;
+        }
+
+        .interaction-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px inset #fcf0f2;
+            padding-top: 15px;
+        }
+
+        .like-btn {
+            background: none;
+            border: none;
+            color: #ff4d6d;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: bold;
+        }
+
+        .comment-section {
+            margin-top: 15px;
+            background: #fffcfc;
+            padding: 15px;
+            border-left: 3px solid var(--soft-pink);
+        }
+
+        .comment-list {
+            max-height: 120px;
+            overflow-y: auto;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+            list-style: none;
+            padding: 0;
+        }
+
+        .comment-list li {
+            padding: 6px 0;
+            border-bottom: 1px dashed #f5e1e4;
+            color: #61524e;
+            font-style: italic;
+        }
+
+        .comment-input-box {
+            display: flex;
+            gap: 8px;
+        }
+
+        .comment-input-box input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #ecd3d7;
+            outline: none;
+            background-color: #fffbfb;
+        }
+
+        .comment-input-box button {
+            background: #5c323c;
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            cursor: pointer;
+        }
+
+        /* 🧠 جناح الذكاء الاصطناعي اللانهائي */
+        .ai-inspiration-section {
+            max-width: 650px;
+            margin: 50px auto;
+            background: linear-gradient(135deg, #ffffff, #fff0f3);
+            padding: 40px 30px;
+            box-shadow: 0 15px 40px rgba(184, 115, 131, 0.06);
+            border: 1px solid #f2d2d8;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .ai-btn {
+            background: linear-gradient(135deg, #5c323c, var(--dark-pink));
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(92, 50, 60, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .ai-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .ai-output-box {
+            margin-top: 25px;
+            min-height: 80px;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            border: 1px dashed var(--primary-pink);
+            display: none;
+            animation: elegantFade 1s ease;
+        }
+
+        .ai-prompt {
+            font-size: 1.2rem;
+            color: #5c323c;
+            font-style: italic;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* 💌 صندوق الخطاب السري الفاخر لـ روز بالإنجليزية */
+        .secret-message-section {
+            max-width: 650px;
+            margin: 60px auto;
+            background: white;
+            padding: 40px 30px;
+            box-shadow: 0 20px 50px rgba(92, 50, 60, 0.08);
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            position: relative;
+            text-align: center;
+        }
+
+        .secret-message-section::before {
+            content: "";
+            position: absolute;
+            top: 10px; left: 10px; right: 10px; bottom: 10px;
+            border: 1px dashed rgba(212, 175, 55, 0.3);
+            pointer-events: none;
+        }
+
+        .secret-message-section h3 {
+            color: #5c323c;
+            font-size: 1.6rem;
+            margin-top: 0;
+        }
+
+        .secret-lock-box input {
+            padding: 12px;
+            font-size: 1.05rem;
+            border: 1px solid #dcbabf;
+            text-align: center;
+            width: 65%;
+            margin-bottom: 20px;
+            outline: none;
+        }
+
+        .secret-lock-box button {
+            background: linear-gradient(135deg, var(--gold), #b3922e);
+            color: white;
+            border: none;
+            padding: 12px 35px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+        }
+
+        .hidden-message {
+            display: none;
+            font-size: 1.15rem;
+            line-height: 1.9;
+            color: #4a2830;
+            background: #fffcfd;
+            padding: 35px;
+            border: 1px solid #f7e1e4;
+            text-align: left;
+            direction: ltr;
+            transition: opacity 1.5s ease;
+            opacity: 1;
+        }
+
+        @keyframes elegantFade {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        #countdownTimer {
+            font-size: 0.85rem;
+            color: var(--dark-pink);
+            text-align: center;
+            margin-top: 15px;
+            font-style: italic;
+            display: none;
+        }
+
+        /* لوحة التحكم */
+        .admin-toggle-btn {
+            background: none;
+            border: none;
+            color: #a89095;
+            font-size: 0.8rem;
+            cursor: pointer;
+            display: block;
+            margin: 40px auto;
+            text-transform: uppercase;
+        }
+
+        .admin-section {
+            display: none;
+            max-width: 600px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            border: 1px solid var(--primary-pink);
+            direction: rtl;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Rosalia Art Museum</h1>
+        <p>A grand virtual exhibition dedicated to the exquisite artwork of Rose</p>
+    </header>
+
+    <div class="filter-nav">
+        <button class="filter-btn active" onclick="filterArt('all')">All Exhibition</button>
+        <button class="filter-btn" onclick="filterArt('flowers')">Flowers 🌸</button>
+        <button class="filter-btn" onclick="filterArt('food')">Food & Sweets 🍰</button>
+        <button class="filter-btn" onclick="filterArt('characters')">Characters 🎨</button>
+    </div>
+
+    <div class="gallery-container" id="gallery">
+        </div>
+
+    <div class="ai-inspiration-section">
+        <h3>✨ Rose's AI Muse (Art Block Cure)</h3>
+        <p style="font-size: 0.95rem; color: #8a7176; margin-bottom: 25px; font-style: italic;">
+            Feeling uninspired or stuck in an Art Block? Click below to let the AI muse generate a completely unique, unpredictable prompt tailored to your style.
+        </p>
+        <button class="ai-btn" onclick="generateAiPrompt()">✨ Spark Infinite Inspiration</button>
+        <div class="ai-output-box" id="aiOutputBox">
+            <p class="ai-prompt" id="aiPromptText"></p>
+        </div>
+    </div>
+
+    <div class="secret-message-section">
+        <h3>🔐 Private Exhibition Archives</h3>
+        
+        <div class="secret-lock-box" id="lockBox">
+            <p style="font-size: 0.95rem; color: #8a7176; margin-bottom: 20px; font-style: italic;">
+                This archive holds a personal dedication letter from your dearest friend. Please enter the password to uncover it.
+            </p>
+            <input type="password" id="passwordInput" placeholder="Enter the key date...">
+            <br>
+            <button onclick="checkPassword()">Unveil the Letter 💖</button>
+        </div>
+
+        <div class="hidden-message" id="secretMessage" style="animation: elegantFade 1.5s ease;">
+            <p style="text-align: center; font-size: 1.4rem; color: #5c323c; margin-bottom: 25px; font-family: 'Georgia', serif;">
+                <b>Dearest Rose, 🌸🎨</b>
+            </p>
+            <p>I have personally designed and coded this entire digital museum for you, because I believe deeply in your extraordinary talent and I see breathtaking beauty in every single line and color you create. I wanted you to have your very own curated space to archive your creativity and share it with the world—so everyone can witness the true, inspiring artist that you are.</p>
+            <p>I hope this little surprise brings as much immense joy to your heart as your beautiful paintings and kind soul always bring to ours. Keep sketching, keep spreading colors, and remember that I will always be the very first person cheering you on and admiring your art! 🫂💕</p>
+            
+            <p style="text-align: right; font-weight: bold; color: var(--gold); font-family:'Segoe UI', sans-serif; margin-top: 30px; font-size: 1.1rem; font-style: italic;">
+                From your beloved friend: Hala
+            </p>
+        </div>
+        
+        <div id="countdownTimer">This letter will self-destruct in <span id="secondsLeft">15</span> seconds... ⏳</div>
+    </div>
+
+    <button class="admin-toggle-btn" onclick="openAdminPanel()">— Rose's Access Panel —</button>
+
+    <div class="admin-section" id="adminPanel">
+        <h3 style="color: #5c323c; text-align: center; margin-top:0;">🎨 إضافة لوحة جديدة إلى الجدارية الرسمية</h3>
+        <form id="artForm">
+            <div style="margin-bottom: 20px;">
+                <label style="display:block; margin-bottom:5px; font-weight:bold;">اسم اللوحة (Title):</label>
+                <input type="text" id="artTitle" style="width:100%; padding:11px; border:1px solid #dcbabf; border-radius:4px;" required>
+            </div>
+            <div style="margin-bottom: 20px;">
+                <label style="display:block; margin-bottom:5px; font-weight:bold;">تصنيف اللوحة (Category):</label>
+                <select id="artCategory" style="width:100%; padding:11px; border:1px solid #dcbabf; border-radius:4px;">
+                    <option value="flowers">Flowers 🌸</option>
+                    <option value="food">Food & Sweets 🍰</option>
+                    <option value="characters">Characters 🎨</option>
+                </select>
+            </div>
+            <div style="margin-bottom: 20px;">
+                <label style="display:block; margin-bottom:5px; font-weight:bold;">رابط الصورة أو الفيديو (URL):</label>
+                <input type="url" id="artImg" style="width:100%; padding:11px; border:1px solid #dcbabf; border-radius:4px;" required>
+            </div>
+            <div style="margin-bottom: 20px;">
+                <label style="display:block; margin-bottom:5px; font-weight:bold;">قصة اللوحة (Description):</label>
+                <textarea id="artDesc" rows="4" style="width:100%; padding:11px; border:1px solid #dcbabf; border-radius:4px;" required></textarea>
+            </div>
+            <button type="submit" style="background-color: #5c323c; color: white; border: none; padding: 14px; width: 100%; font-weight: bold; cursor: pointer;">تعليق اللوحة بالمتحف ✨</button>
+        </form>
+    </div>
+
+    <script>
+        // مصفوفة اللوحات الـ 10 المأخوذة من صورك مع روابط محلية تسهل العرض دون إنترنت!
+        const defaultArtworks = [
+            {
+                id: 1,
+                title: "The Ultimate Lasagna Layers",
+                category: "food",
+                img: "art1.png", // احفظي صورة اللازانيا بهذا الاسم في مجلد الكود
+                desc: "An exquisite marker illustration capturing the savory perfection of traditional lasagna layers, beautifully surrounded by detailed sketches of rustic pasta, garlic cloves, tomato paste, and onions.",
+                likes: 15,
+                comments: ["Deliciously detailed! 🤤", "The colors blend so perfectly."]
+            },
+            {
+                id: 2,
+                title: "Cosmic Astral Dream",
+                category: "characters",
+                img: "art2.png", 
+                desc: "A stunning cosmic composition mapping the celestial wonders of space, detailed planets, and glowing stardust, highlighting Rose's brilliant line precision.",
+                likes: 18,
+                comments: ["This takes my breath away! ✨", "So professional."]
+            },
+            {
+                id: 3,
+                title: "Whimsical Dessert Spreads",
+                category: "food",
+                img: "art3.png", 
+                desc: "A heartwarming tribute to cozy confectionery baking, outlining aesthetic sweet treats, cakes, and fluffy treats inside an artist's sketchbook journal.",
+                likes: 14,
+                comments: ["Incredibly cute concept! 🍰"]
+            },
+            {
+                id: 4,
+                title: "Ethereal Sketchbook Chronicle",
+                category: "characters",
+                img: "art4.png", 
+                desc: "A continuous visual story showcasing diverse characters and fine-lined anatomy studies drawn with clean markers and vibrant layout design.",
+                likes: 21,
+                comments: ["I love Rose's unique art style so much! 🎨"]
+            },
+            {
+                id: 5,
+                title: "Blushing Floral Melodies",
+                category: "flowers",
+                img: "art5.png", 
+                desc: "Soft and elegant floral design concepts displaying blooming flower petals, delicate vines, and pastel hues filled with organic botanical harmony.",
+                likes: 19,
+                comments: ["Beautifully serene. 🌸"]
+            },
+            {
+                id: 6,
+                title: "Masterpiece Creation: Process Reveal",
+                category: "characters",
+                img: "telegram_video.mp4", // احفظي مقطع الفيديو بهذا الاسم في مجلد الكود ليعمل فوراً كمشغل فيديو تلقائي
+                desc: "An exclusive, high-fidelity video presentation capturing Rose's masterful drawing process, highlighting the transition from draft strokes into absolute marker perfection.",
+                likes: 35,
+                comments: ["Watching you draw is hypnotic! 💖", "The clean linework is magical."]
+            },
+            {
+                id: 7,
+                title: "Sweet Delicacy Studies",
+                category: "food",
+                img: "art6.png", 
+                desc: "Intricate layout drawings celebrating gourmet pastries, decorated cakes, and culinary aesthetics with striking contrast and clean cross-hatching.",
+                likes: 16,
+                comments: ["Looks so tasty! 🧁"]
+            },
+            {
+                id: 8,
+                title: "The Botanical Lattice",
+                category: "flowers",
+                img: "art7.png", 
+                desc: "A balanced display of fresh decorative blooms, garden leaves, and elegant text accents mixed with gorgeous warm tones.",
+                likes: 11,
+                comments: ["Pure perfection! 🌿"]
+            },
+            {
+                id: 9,
+                title: "Character Design Sheets",
+                category: "characters",
+                img: "art8.png", 
+                desc: "Expressive facial expressions and style design configurations from Rose's specialized creative portfolio universe.",
+                likes: 22,
+                comments: ["This deserves to be in a real anime! 💫"]
+            },
+            {
+                id: 10,
+                title: "The Artist's Haven Log",
+                category: "characters",
+                img: "art9.png", 
+                desc: "An overview compilation showcasing the depth of Rose's sketching journals, blending fantasy icons with real-world culinary layouts.",
+                likes: 25,
+                comments: ["An endless source of inspiration! ⭐"]
+            }
+        ];
+
+        let artworks = JSON.parse(localStorage.getItem('rosalia_gallery')) || defaultArtworks;
+
+        function renderGallery(filter = 'all') {
+            const gallery = document.getElementById('gallery');
+            gallery.innerHTML = '';
+            const filteredArt = filter === 'all' ? artworks : artworks.filter(art => art.category === filter);
+
+            if(filteredArt.length === 0) {
+                gallery.innerHTML = `<p style="text-align:center; grid-column: 1/-1; color: var(--dark-pink); font-style:italic; padding: 40px;">No masterpieces added to this wing yet. Use the Access Panel! 🎨</p>`;
+                return;
+            }
+
+            filteredArt.forEach(art => {
+                const card = document.createElement('div');
+                card.className = `artwork-card`;
+                let catText = art.category === 'flowers' ? 'Flowers 🌸' : art.category === 'food' ? 'Food & Sweets 🍰' : 'Characters 🎨';
+                let commentsHTML = art.comments.map(c => `<li>${c}</li>`).join('');
+
+                let mediaHTML = '';
+                if (art.img.endsWith('.mp4') || art.img.endsWith('.mov') || art.img.includes('video')) {
+                    mediaHTML = `<video src="${art.img}" class="artwork-video" controls muted loop></video>`;
+                } else {
+                    mediaHTML = `<img src="${art.img}" class="artwork-img" alt="${art.title}" onerror="this.src='https://placehold.co/600x400/fff5f7/5c323c?text=${encodeURIComponent(art.title)}'">`;
+                }
+
+                card.innerHTML = `
+                    <div class="artwork-img-wrapper">${mediaHTML}</div>
+                    <div class="artwork-info">
+                        <span class="artwork-category">${catText}</span>
+                        <h4 class="artwork-title">${art.title}</h4>
+                        <p class="artwork-desc">${art.desc}</p>
+                        <div class="interaction-bar">
+                            <button class="like-btn" onclick="likeArtwork(${art.id})">❤️ <span id="like-count-${art.id}">${art.likes}</span></button>
+                        </div>
+                        <div class="comment-section">
+                            <ul class="comment-list" id="comment-list-${art.id}">${commentsHTML}</ul>
+                            <div class="comment-input-box">
+                                <input type="text" id="input-${art.id}" placeholder="Leave praise...">
+                                <button onclick="addComment(${art.id})">Send</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                gallery.appendChild(card);
+            });
+        }
+
+        function filterArt(category) {
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            renderGallery(category);
+        }
+
+        function likeArtwork(id) {
+            const art = artworks.find(a => a.id === id);
+            if(art) { art.likes++; saveData(); document.getElementById(`like-count-${id}`).innerText = art.likes; }
+        }
+
+        function addComment(id) {
+            const input = document.getElementById(`input-${id}`);
+            const commentText = input.value.trim();
+            if(commentText === '') return;
+            const art = artworks.find(a => a.id === id);
+            if(art) {
+                art.comments.push(commentText); saveData();
+                const list = document.getElementById(`comment-list-${id}`);
+                const li = document.createElement('li'); li.innerText = commentText; list.appendChild(li);
+                input.value = '';
+            }
+        }
+
+        function generateAiPrompt() {
+            const subjects = [
+                "A vintage glass teacup filled with floating blooming sakura petals",
+                "A serene character softly hidden behind a massive, fluffy pastel macaron",
+                "An oversized, vintage key adorned with tiny blooming watercolor vines",
+                "A cozy cottage window covered in morning dew drops overlooking a tulip field",
+                "A magical glowing greenhouse filled with floating translucent pastel flowers",
+                "A majestic porcelain teapot pouring out a river of stardust and miniature stars",
+                "A beautiful mythical character with hair made entirely of fluid cotton candy clouds",
+                "A pair of delicate ballet shoes woven out of fresh pink rose petals and satin ribbons",
+                "A dreamy moonlit picnic spread featuring glittering glazed strawberry tarts",
+                "A celestial bird carrying a shimmering golden thread through a velvet pastel sky",
+                "A cozy desk setup with a half-painted canvas, surrounded by overflowing warm fairy lights",
+                "An elegant antique hand-mirror reflecting a magical starry garden that doesn't exist"
+            ];
+
+            const lightingAndPalettes = [
+                "bathed in an ultra-soft pastel pink and vintage vanilla cream palette.",
+                "illuminated by dramatic golden hour sunlight, featuring rich rose gold shadows and shimmering highlights.",
+                "blended seamlessly with dreamy lavender, strawberry pink, and crisp metallic gold linework.",
+                "rendered with smooth translucent watercolor washes, layered textures, and warm ambient glowing backgrounds.",
+                "focused heavily on wet-on-wet watercolor bleeds, delicate ink stippling, and soft blushing gradients.",
+                "captured in magical iridescent lighting, with pearlescent reflections and soft dreamy mist effects."
+            ];
+
+            const compositionsAndMoods = [
+                "The composition should feel deeply nostalgic, carrying a peaceful and heartwarming aesthetic. ✨",
+                "Emphasize a macro perspective, highlighting high-gloss glaze textures and intricate details. 🌸",
+                "Let the paint pigments pool naturally at the edges to create an organic, whimsical fairy-tale atmosphere. 🎨",
+                "Incorporate subtle, elegant lace borders or traditional ornate details for a regal look. 🎀",
+                "The vibe should feel lighthearted and whimsical, like a peaceful daydream on a breezy spring afternoon. 🍰",
+                "Create a beautiful balance between sharp, clean ink outlines and loose, free-flowing color splashes. 💫"
+            ];
+
+            const rSubject = subjects[Math.floor(Math.random() * subjects.length)];
+            const rPalette = lightingAndPalettes[Math.floor(Math.random() * lightingAndPalettes.length)];
+            const rMood = compositionsAndMoods[Math.floor(Math.random() * compositionsAndMoods.length)];
+
+            const finalPrompt = `🎨 <b>AI Muse Prompt:</b> "${rSubject}, ${rPalette} ${rMood}"`;
+
+            const outputBox = document.getElementById('aiOutputBox');
+            const promptText = document.getElementById('aiPromptText');
+
+            outputBox.style.display = 'block';
+            promptText.innerHTML = finalPrompt;
+        }
+
+        function checkPassword() {
+            const passwordInput = document.getElementById('passwordInput').value.trim();
+            if (passwordInput === '30 Aug 2024') {
+                document.getElementById('lockBox').style.display = 'none';
+                const msg = document.getElementById('secretMessage');
+                const timerElement = document.getElementById('countdownTimer');
+                
+                msg.style.display = 'block';
+                timerElement.style.display = 'block';
+                
+                let secondsLeft = 15;
+                const countdown = setInterval(() => {
+                    secondsLeft--;
+                    document.getElementById('secondsLeft').innerText = secondsLeft;
+                    if (secondsLeft <= 0) clearInterval(countdown);
+                }, 1000);
+
+                setTimeout(() => {
+                    msg.style.opacity = '0';
+                    timerElement.style.opacity = '0';
+                    setTimeout(() => {
+                        msg.style.display = 'none';
+                        timerElement.style.display = 'none';
+                        msg.style.opacity = '1';
+                        timerElement.style.opacity = '1';
+                        document.getElementById('passwordInput').value = '';
+                        document.getElementById('lockBox').style.display = 'block';
+                    }, 1500);
+                }, 15000);
+            } else {
+                alert('The key code is invalid. Try again, Rose 🔐');
+            }
+        }
+
+        function openAdminPanel() {
+            const adminPassword = prompt("الرجاء إدخال كلمة سر الفنانة لفتح لوحة التحكم:");
+            if (adminPassword === 'rosalia2026') {
+                document.getElementById('adminPanel').style.display = 'block';
+            } else { alert('Access Denied! 🔐'); }
+        }
+
+        document.getElementById('artForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const newArt = {
+                id: Date.now(), title: document.getElementById('artTitle').value, category: document.getElementById('artCategory').value, img: document.getElementById('artImg').value, desc: document.getElementById('artDesc').value, likes: 0, comments: []
+            };
+            artworks.push(newArt); saveData(); renderGallery(); this.reset();
+            alert('Your masterpiece has been beautifully hung! ✨🎨');
+        });
+
+        function saveData() { localStorage.setItem('rosalia_gallery', JSON.stringify(artworks)); }
+        renderGallery();
+    </script>
+</body>
+</html>
